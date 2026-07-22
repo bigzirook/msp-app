@@ -1,15 +1,20 @@
 # dependencies
 node_modules/
 
-# expo
-.expo/
+# metro / bundler
 dist/
-web-build/
-expo-env.d.ts
+.metro-health-check*
 
-# native
-/android
-/ios
+# Android/IntelliJ build artifacts (native source IS tracked; these are not)
+android/build/
+android/app/build/
+android/.gradle/
+android/.cxx/
+android/local.properties
+*.iml
+*.hprof
+*.keystore
+!android/app/debug.keystore
 
 # env
 .env

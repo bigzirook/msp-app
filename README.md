@@ -15,14 +15,15 @@ their location, and view their route history. It consumes the Laravel API at
 
 ## What's in this folder
 
-This repo holds the **JavaScript/TypeScript source and config** — the app logic,
-screens, API client, and navigation. It does **not** include the generated native
-`android/` project (Gradle, MainActivity, manifest), which the React Native CLI
-generates per machine. Steps 1–3 below create it and drop this source in.
+A complete React Native project — app source **and** the native `android/`
+project (generated with the RN 0.76.5 CLI; location + internet permissions already
+in the manifest). Autolinking wires up keychain, geolocation, screens, and
+safe-area-context at build time — no manual native linking needed.
 
 ```
 App.tsx                     app root: providers + navigator
 index.js                    RN entry (AppRegistry)
+android/                    native Android project (Gradle, MainActivity, manifest)
 src/config.ts               <-- set API_BASE_URL here
 src/api/                    client (axios + keychain), typed endpoints, types
 src/auth/AuthContext.tsx    token session, signIn/signOut
@@ -34,45 +35,21 @@ src/ui/                     shared components + theme
 
 ## Prerequisites
 
-- Node 18+, JDK 17, Android Studio + Android SDK, an emulator or a USB device
-  with USB debugging.
+- **Node 18+**, **JDK 17** (RN 0.76 does not support newer JDKs), Android Studio +
+  Android SDK, an emulator or a USB device with USB debugging.
+- On Ubuntu, if you have a newer JDK: `sudo apt install openjdk-17-jdk` and set
+  `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`.
 - The Laravel API running and reachable from the device (see **API URL** below).
 
 ## Setup
 
-### 1. Generate the native project
+### 1. Install dependencies
 
 ```bash
-# In the parent folder, create a fresh RN 0.76.5 project shell:
-npx @react-native-community/cli@15.0.1 init MspField --version 0.76.5
-```
-
-### 2. Bring in this source
-
-Copy this folder's `App.tsx`, `index.js`, `src/`, `babel.config.js`,
-`metro.config.js`, `tsconfig.json`, and merge the `dependencies` /
-`devDependencies` from this `package.json` into the generated one. Then:
-
-```bash
-cd MspField
 npm install
 ```
 
-(Autolinking wires up keychain, geolocation, screens, and safe-area-context — no
-manual native linking needed on RN 0.76.)
-
-### 3. Add the Android location permissions
-
-In `android/app/src/main/AndroidManifest.xml`, add inside `<manifest>` (above
-`<application>`):
-
-```xml
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-<uses-permission android:name="android.permission.INTERNET" />
-```
-
-### 4. Point the app at your API
+### 2. Point the app at your API
 
 Edit **`src/config.ts`** and set `API_BASE_URL` (no `/api/v1` suffix — the client
 adds it). The device cannot reach `localhost`:
@@ -83,7 +60,7 @@ adds it). The device cannot reach `localhost`:
 - **Wi-Fi device:** your dev machine's LAN IP, e.g. `http://192.168.1.20:8000`
   (start Laravel with `php artisan serve --host=0.0.0.0`).
 
-### 5. Run
+### 3. Run
 
 ```bash
 npm start          # Metro, in one terminal
